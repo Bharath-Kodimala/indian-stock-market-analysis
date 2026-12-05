@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Indian equities demo research dashboard and paper-only simulator.">
+  <title>Indian Market Analysis | Demo</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Indian Market Analysis home"><span class="brand-mark">IN</span><span>Market Lab <small>INDIA EQUITIES</small></span></a>
+    <div class="topbar-right"><span class="pill demo-pill">DEMO · SYNTHETIC DATA</span><span class="pill paper-pill">PAPER ONLY</span></div>
+  </header>
+  <main class="page-shell">
+    <section class="intro">
+      <div><p class="eyebrow">MULTI-AGENT RESEARCH WORKBENCH</p><h1>Indian Stock Market Analysis</h1><p class="subhead">A transparent sandbox for market research roles and paper-trading workflow.</p></div>
+      <div class="asof"><span class="status-dot"></span><span id="data-status">Loading demo snapshot…</span><small id="as-of"></small></div>
+    </section>
+    <aside class="warning"><strong>Not live market data.</strong> All displayed prices are synthetic fixtures for testing the interface. Stances are illustrative only. No real orders are sent.</aside>
+    <section class="summary-grid" aria-label="Market summary">
+      <article class="summary-card"><span class="card-label">DEMO INDEX</span><strong id="index-price">—</strong><span id="index-change" class="change">—</span></article>
+      <article class="summary-card"><span class="card-label">REGIME ROLE</span><strong id="regime-value">—</strong><span class="muted">Illustrative; not a forecast</span></article>
+      <article class="summary-card"><span class="card-label">COORDINATOR STANCE</span><strong class="no-trade">NO_TRADE</strong><span class="muted">Synthetic data blocks a market call</span></article>
+      <article class="summary-card"><span class="card-label">PAPER CASH</span><strong id="cash-value">₹—</strong><span class="muted">Stored in this browser only</span></article>
+    </section>
+    <div class="content-grid">
+      <section class="panel market-panel">
+        <div class="panel-heading"><div><p class="eyebrow">WATCHLIST</p><h2>Demo instruments</h2></div><span class="tag">SYNTHETIC FIXTURES</span></div>
+        <div class="table-scroll"><table><thead><tr><th>Instrument</th><th>Last*</th><th>Change*</th><th>RSI*</th><th>Volume*</th></tr></thead><tbody id="quote-rows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+        <p class="footnote">*Illustrative values only; not exchange prices, quotes, or a recommendation.</p>
+        <div class="selected-box"><span class="card-label">SELECTED</span><div class="selected-line"><strong id="selected-symbol">—</strong><span id="selected-price">—</span></div><div class="sparkline" id="sparkline" aria-label="Synthetic price path"></div></div>
+      </section>
+      <section class="panel paper-panel">
+        <div class="panel-heading"><div><p class="eyebrow">SIMULATOR</p><h2>Paper trade</h2></div><span class="tag green-tag">NO BROKER CONNECTION</span></div>
+        <label for="trade-symbol">Instrument</label><select id="trade-symbol"></select>
+        <label for="trade-quantity">Quantity (whole shares)</label><input id="trade-quantity" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <div class="trade-buttons"><button id="buy-button" class="button primary">Simulate buy</button><button id="sell-button" class="button secondary">Simulate sell</button></div>
+        <p id="trade-message" class="trade-message" role="status" aria-live="polite">Simulated trades only. A 0.10% demo fee is applied.</p>
+        <div class="holding-row"><span>Selected holding</span><strong id="holding-value">0 shares</strong></div>
+        <div class="holding-row"><span>Portfolio value*</span><strong id="portfolio-value">₹—</strong></div>
+        <p class="footnote">Portfolio and ledger are local to this browser. Clearing site data removes them. No server receives your simulated orders.</p>
+      </section>
+    </div>
+    <section class="panel agents-panel">
+      <div class="panel-heading"><div><p class="eyebrow">RESEARCH ROLES</p><h2>Agent stance board</h2></div><span class="tag">DEMO RULES · NOT ADVICE</span></div>
+      <p class="section-note">Roles with no valid source data report unavailable. The technical/regime labels below are generated from synthetic fixtures and must not be interpreted as a real market view.</p>
+      <div id="agent-cards" class="agent-grid"><p>Loading role output…</p></div>
+    </section>
+    <section class="panel ledger-panel">
+      <div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Paper ledger</h2></div><button id="reset-button" class="button danger">Reset paper account</button></div>
+      <div class="table-scroll"><table><thead><tr><th>Time (IST)</th><th>Instrument</th><th>Side</th><th>Qty</th><th>Simulated fill*</th><th>Demo fee</th></tr></thead><tbody id="ledger-rows"><tr><td colspan="6" class="muted">No paper trades yet.</td></tr></tbody></table></div>
+      <p class="footnote">*Fills use synthetic fixture prices. This is not a realistic exchange simulator.</p>
+    </section>
+    <section class="info-grid">
+      <article class="info-card"><p class="eyebrow">DATA POLICY</p><h2>Source before signal</h2><p>Live quotes require a permitted exchange/vendor or broker feed and verified entitlement. Public website access does not imply free bulk-data rights. See <a href="docs/data-sources.md">data source notes</a>.</p></article>
+      <article class="info-card"><p class="eyebrow">TESTING POLICY</p><h2>Validate out of sample</h2><p>Use point-in-time data, walk-forward tests, realistic costs, and baselines. Synthetic demo data is never performance evidence. Read the <a href="docs/testing.md">testing guide</a>.</p></article>
+      <article class="info-card"><p class="eyebrow">AUTOMATION</p><h2>Actions are not streaming</h2><p>GitHub Actions checks and deploys this static site. It does not run a continuous WebSocket service. See <a href="docs/deployment.md">deployment and live-feed limits</a>.</p></article>
+    </section>
+  </main>
+  <footer><span>Educational demo · No financial advice · No live trading</span><a href="https://github.com/Bharath-Kodimala/indian-stock-market-analysis">View project source</a></footer>
+</body>
+</html>

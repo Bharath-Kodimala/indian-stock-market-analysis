@@ -1,0 +1,15 @@
+{
+  "mode": "DEMO FIXTURE",
+  "synthetic": true,
+  "data_status": "SYNTHETIC_NOT_MARKET_DATA",
+  "timezone": "Asia/Kolkata",
+  "as_of_ist": "2026-01-01T12:00:00+05:30",
+  "disclaimer": "All values below are fabricated interface-test fixtures. They are not actual or delayed NSE/BSE prices and must not be used for decisions.",
+  "index": {"name": "Synthetic India Index", "value": 25000.0, "change_pct": 0.35},
+  "instruments": [
+    {"symbol": "DEMO-A", "name": "Demo Instrument A", "price": 1250.0, "previous_close": 1238.0, "change_pct": 0.97, "rsi14": 58.2, "volume": 1250000, "sparkline": [1210, 1222, 1218, 1230, 1226, 1241, 1238, 1247, 1250]},
+    {"symbol": "DEMO-B", "name": "Demo Instrument B", "price": 845.0, "previous_close": 856.0, "change_pct": -1.29, "rsi14": 42.6, "volume": 825000, "sparkline": [870, 866, 872, 861, 864, 858, 852, 849, 845]},
+    {"symbol": "DEMO-C", "name": "Demo Instrument C", "price": 2160.0, "previous_close": 2154.0, "change_pct": 0.28, "rsi14": 51.4, "volume": 540000, "sparkline": [2140, 2148, 2145, 2152, 2149, 2157, 2152, 2164, 2160]},
+    {"symbol": "DEMO-D", "name": "Demo Instrument D", "price": 392.0, "previous_close": 399.0, "change_pct": -1.75, "rsi14": 28.5, "volume": 2100000, "sparkline": [410, 405, 407, 401, 403, 398, 395, 397, 392]}
+  ]
+}
