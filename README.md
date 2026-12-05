@@ -20,16 +20,11 @@ No packages or API keys are needed. From the repository root, run any static ser
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000`. Opening `index.html` directly may prevent the browser from loading the JSON fixture due to browser file-origin rules. Reset the paper account with the **Reset paper account** button; it clears only this browser's local storage.
+Open `http://localhost:8000`. Opening `index.html` directly may prevent the browser from loading JSON due to browser file-origin rules. Reset the paper account with **Reset paper account**; this clears only this browser's local storage.
 
 ## GitHub Pages
 
-1. Open repository **Settings → Pages**.
-2. Set build and deployment source to **GitHub Actions**.
-3. Push to `main` or run **Actions → Deploy Pages → Run workflow**.
-4. Open the published Pages URL shown in the workflow deployment.
-
-Pages publishes this repository's static demo. It does not host a streaming service or keep a server running.
+The deployment workflow requests Pages enablement and deploys the static site. If GitHub does not allow the workflow token to enable it, open repository **Settings → Pages**, set build and deployment source to **GitHub Actions**, then rerun **Actions → Deploy Pages**. Open the published Pages URL shown in the workflow deployment. Pages publishes this demo publicly; it does not host a streaming service or keep a server running.
 
 ## Data and real-time limitations
 
