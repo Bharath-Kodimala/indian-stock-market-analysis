@@ -22,5 +22,7 @@ jobs:
           python-version: "3.x"
       - name: Validate demo fixture JSON
         run: python -m json.tool data/demo-market.json > /dev/null
+      - name: Check dashboard JavaScript syntax
+        run: node --check assets/app.js
       - name: Run data and paper-ledger tests
         run: python -m unittest discover -s tests -v
