@@ -1,6 +1,6 @@
 # Indian Stock Market Analysis
 
-A public static dashboard and research playbook for Indian equities. It includes a periodically refreshed public real-market snapshot, 11 detailed role specifications, five historical strategy tests, a browser-local synthetic paper ledger, CI, GitHub Pages, weekly report generation, and Sunday human-review workflows.
+A public static dashboard and research playbook for Indian equities. It includes a periodically refreshed public real-market snapshot, 11 detailed role specifications, five historical strategy tests, a browser-local synthetic paper ledger, CI, GitHub Pages, weekly report generation, owner-authenticated web review, and Sunday human-review workflows.
 
 > **Real panel:** NSE public endpoint first, with a public Yahoo `.NS` fallback if NSE is blocked. Delayed/unverified public data; not guaranteed live or licensed.
 >
@@ -10,7 +10,7 @@ A public static dashboard and research playbook for Indian equities. It includes
 
 ## Master plan
 
-Read [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) for the complete architecture and implementation sequence.
+Read [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) for the architecture and implementation sequence.
 
 Supporting controls:
 
@@ -22,41 +22,48 @@ Supporting controls:
 - [Testing and paper validation](docs/testing.md)
 - [Deployment and live-feed limits](docs/deployment.md)
 
+## Web human review
+
+Open [approval.html](approval.html) for the human review page. It shows the latest weekly report and fixed replay evidence. Approval is not a public click-only action:
+
+1. Open [GitHub Issue #1](https://github.com/Bharath-Kodimala/indian-stock-market-analysis/issues/1).
+2. Sign in as the repository owner.
+3. Comment exactly `/approve` or `/reject`.
+4. The approval workflow writes an immutable JSON record under `data/approvals/` and comments confirmation on the issue.
+
+The `/approve` review scope is research/report/process changes only. It does not unlock live broker orders.
+
 ## Latest implementation updates
 
 **Updated: 12 December 2026 (IST)**
 
-- Added a master plan with five implementation phases.
-- Added an approval policy that prevents live orders by default.
-- Added a data lifecycle and PostgreSQL/TimescaleDB-ready storage plan.
+- Added master plan and storage/approval design.
 - Added five historical strategy implementations:
   1. Buy-and-hold
   2. 20/50 moving-average trend
   3. 14-period RSI mean reversion
   4. 55-day breakout
   5. 20-day/5-day momentum filter
-- Added `scripts/run_historical_backtests.py` for reproducible fixed replay.
-- Added strategy unit tests and initial backtest status JSON.
-- Added a weekly report generator and Sunday human-review workflow.
-- Added SMTP setup guidance for `kodimalabharath@gmail.com` using repository secrets.
-- Added public NSE/Yahoo real snapshot fallback and separate synthetic demo/paper data.
+- Added fixed replay results and dashboard display.
+- Added weekly report and Sunday review automation.
+- Added owner-only GitHub Issue comment approval workflow.
+- Added public NSE/Yahoo snapshot fallback.
+- Added SMTP setup guidance for optional email delivery.
 
 ## What works now
 
 - Static dashboard at `index.html`:
   - Public real snapshot table
-  - Source/refreshed/as-of/status warning
+  - Five-strategy fixed replay table
   - Separate synthetic demo watchlist
   - Browser-local paper buy/sell ledger
-  - Research-role stance board
+  - Human approval link
+- Static [human review page](approval.html).
 - Agent instructions under [`agents/`](agents/).
-- Five fixed historical strategy definitions in [`scripts/run_historical_backtests.py`](scripts/run_historical_backtests.py).
-- Initial backtest status under [`data/backtest-results.json`](data/backtest-results.json).
-- Weekly report placeholder and JSON under [`data/weekly-reports/`](data/weekly-reports/).
-- CI for demo, real snapshot, backtest status, JavaScript, and Python tests.
-- GitHub Pages deployment.
-- Scheduled public snapshot refresh.
-- Sunday research/report workflow.
+- Fixed replay script at [`scripts/run_historical_backtests.py`](scripts/run_historical_backtests.py).
+- Approval processor at [`scripts/process_approval.py`](scripts/process_approval.py).
+- Backtest and weekly report JSON under [`data/`](data/).
+- CI, Pages, real snapshot, Sunday report, and approval workflows under [`.github/workflows/`](.github/workflows/).
 
 ## Run historical strategy tests
 
@@ -64,13 +71,13 @@ Supporting controls:
 python scripts/run_historical_backtests.py
 ```
 
-The current runner fetches public Yahoo `.NS` chart history, uses the close, and compares five fixed strategies over the available aligned period. It currently uses a fixed replay, not a complete untouched walk-forward test.
-
-Run tests:
+Run repository tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+The current runner is a fixed replay, not a complete untouched walk-forward test.
 
 ## Run the dashboard locally
 
@@ -80,60 +87,29 @@ python -m http.server 8000
 
 Open `http://localhost:8000`. Opening `index.html` directly can block browser JSON fetches.
 
-Refresh public real snapshot locally:
+## Human approval behavior
 
-```bash
-NSE_SYMBOLS=RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK python scripts/update_real_market.py
-```
+Only repository-owner comments on Issue #1 trigger the approval workflow.
 
-Generate a weekly report locally:
-
-```bash
-python scripts/generate_weekly_report.py
-```
-
-Email is sent only when SMTP secrets are configured.
-
-## Real snapshot behavior
-
-The snapshot updater:
-
-- Tries the NSE public quote endpoint first.
-- Falls back to public Yahoo `.NS` chart data if NSE is blocked.
-- Records source, refresh time, per-symbol source errors, and availability.
-- Never substitutes synthetic demo prices into real rows.
-
-GitHub Actions scheduled jobs are periodic, not exact or continuous. Public data can be delayed or unavailable.
-
-## Paper and approval policy
-
-The browser paper ledger uses synthetic demo instruments and never submits broker orders.
-
-No live order method is enabled. Live promotion requires:
-
-- Reproducible out-of-sample evidence
-- Net-of-cost paper performance
-- Risk and data-quality passes
-- Human approval record
-- Expiry and symbol/quantity limits
-- Tested kill switch and account allowlist
-
-See [docs/live-approval.md](docs/live-approval.md).
+- `/approve` writes an `approve` review record.
+- `/reject` writes a `reject` review record.
+- The record includes report ID, backtest run ID, commit SHA, issue/comment URLs, timestamp, and approver.
+- `live_enabled` remains `false`.
+- The workflow never places a live order.
 
 ## GitHub Actions
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| CI | Push, pull request, manual | Validate JSON, JavaScript, tests and backtest schema |
+| CI | Push, pull request, manual | Validate JSON, JavaScript, approval, Python tests |
 | Deploy Pages | Push, schedule, manual | Build/deploy static dashboard |
 | Refresh Public NSE Snapshot | Push for updater changes, schedule, manual | Fetch NSE, then Yahoo fallback |
-| Sunday Research and Weekly Approval Report | Sunday schedule, manual | Run historical tests, generate report, create review issue, optional email |
-
-GitHub Pages is static and cannot maintain WebSockets or hold live broker credentials.
+| Sunday Research and Weekly Approval Report | Sunday schedule, manual | Run historical tests, create report and review issue |
+| Owner Human Approval Review | Issue #1 comment | Record owner approve/reject decision |
 
 ## Required secret setup
 
-Configure SMTP secrets only if email delivery is required:
+Optional SMTP secrets:
 
 - `SMTP_HOST`
 - `SMTP_PORT`
@@ -142,33 +118,22 @@ Configure SMTP secrets only if email delivery is required:
 - `SMTP_FROM_ADDRESS`
 - `SMTP_TO_ADDRESS`
 
-The Sunday workflow is designed so missing SMTP secrets create artifact/report files without sending email. The recipient address is not stored in source files.
-
-See [docs/weekly-report-email.md](docs/weekly-report-email.md).
+Missing SMTP secrets create report artifacts without sending email.
 
 ## Next implementation phases
 
-1. Complete PostgreSQL/TimescaleDB storage and migrations.
-2. Add one authorized live-provider adapter at a time.
+1. Add PostgreSQL/TimescaleDB migrations.
+2. Add an authorized live-provider adapter behind a private backend.
 3. Add hosted market-hours paper engine.
 4. Add five-strategy paper fills and leaderboard.
 5. Add walk-forward parameter governance.
-6. Add immutable approval and live-order kill-switch controls.
+6. Add immutable live approval, limits, expiry, and kill switch controls.
 
-No live broker adapter or order endpoint is enabled in the current repository state.
+No live broker adapter or order endpoint is enabled in the current repository.
 
 ## Data and rights limitations
 
 Public webpage access does not imply free bulk-data rights or redistribution permission. Verify the current NSE/BSE and provider terms before production use.
-
-Before connecting a licensed live feed:
-
-- Confirm coverage and entitlement.
-- Keep credentials server-side.
-- Preserve source and receive timestamps.
-- Label live/delayed/EOD/unknown status precisely.
-- Add reconnect, backfill, stale-feed, and source-identity checks.
-- Do not publish licensed depth or full article text without rights.
 
 ## Disclaimer
 
