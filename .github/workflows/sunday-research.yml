@@ -1,0 +1,76 @@
+name: Sunday Research and Weekly Approval Report
+
+on:
+  schedule:
+    - cron: "30 18 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sunday-research
+  cancel-in-progress: false
+
+jobs:
+  research-and-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Run five historical strategy tests
+        continue-on-error: true
+        env:
+          NSE_SYMBOLS: RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK
+        run: python scripts/run_historical_backtests.py
+
+      - name: Generate weekly report
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_TO_ADDRESS: ${{ secrets.SMTP_TO_ADDRESS }}
+          SMTP_FROM_ADDRESS: ${{ secrets.SMTP_FROM_ADDRESS }}
+        run: python scripts/generate_weekly_report.py
+
+      - name: Validate generated JSON
+        run: python -m json.tool data/weekly-reports/latest.json > /dev/null
+
+      - name: Upload weekly report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-market-report
+          path: |
+            data/backtest-results.json
+            data/weekly-reports/latest.md
+            data/weekly-reports/latest.json
+          if-no-files-found: error
+
+      - name: Commit report and backtest snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/backtest-results.json data/weekly-reports/latest.md data/weekly-reports/latest.json
+          if git diff --staged --quiet; then
+            echo "No report changes"
+            exit 0
+          fi
+          git commit -m "Generate Sunday market research report"
+          git push
+
+      - name: Open human approval issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Sunday market review: approve or reject proposed changes" \
+            --label "human-review" \
+            --body-file data/weekly-reports/latest.md || true
