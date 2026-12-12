@@ -1,8 +1,8 @@
 # Indian Stock Market Analysis
 
-A public static dashboard and research playbook for Indian equities. It includes a periodically refreshed public NSE quote snapshot, 11 detailed role specifications, a browser-local synthetic paper ledger, CI, and GitHub Pages deployment.
+A public static dashboard and research playbook for Indian equities. It includes a periodically refreshed public real-market snapshot, 11 detailed role specifications, a browser-local synthetic paper ledger, CI, and GitHub Pages deployment.
 
-> **Real panel:** public NSE snapshot data, periodically refreshed by GitHub Actions. **Not guaranteed live, licensed, exchange-complete, or redistributable.**
+> **Real panel:** NSE public endpoint when available, with a public Yahoo `.NS` chart fallback if NSE returns 403. Delayed/unverified public data; not guaranteed live or licensed.
 >
 > **Paper panel:** synthetic fixture prices with an illustrative local 0.10% fee. No broker connection or real order placement exists.
 
@@ -11,36 +11,23 @@ A public static dashboard and research playbook for Indian equities. It includes
 **Updated: 12 December 2026 (IST)**
 
 - Added a public NSE snapshot watchlist for RELIANCE, TCS, HDFCBANK, INFY, and ICICIBANK.
-- Added `scripts/update_real_market.py` to fetch public NSE `quote-equity` responses.
-- Added `data/real-market.json` as the checked-in snapshot and fail-safe status file.
-- Added `.github/workflows/real-data.yml` to refresh the snapshot approximately every 30 minutes on Indian market weekdays.
-- Updated `.github/workflows/pages.yml` to redeploy Pages periodically and on pushes/main/manual runs.
-- Updated CI to validate both demo and real snapshot JSON plus JavaScript and Python tests.
-- Separated real snapshot values from synthetic demo watchlist and paper-trade fills in the dashboard.
-- Real snapshot failures display `UNAVAILABLE`; demo/synthetic values are never substituted into the real-price panel.
-- Expanded the agent documentation between 12 December 2026 and this update, including source tiers, point-in-time rules, validation, risk, and paper-execution controls.
+- The updater attempts the NSE public quote endpoint first.
+- It falls back to public Yahoo `.NS` chart data when NSE returns 403 or cannot provide all snapshots.
+- Yahoo fallback rows are explicitly labeled delayed/unverified and remain separate from synthetic paper fills.
+- Added `data/real-market.json`, a source and fail-safe status file.
+- Added scheduled NSE refresh and periodic Pages redeployment workflows.
+- Updated CI to validate demo and real snapshot JSON plus JavaScript and Python tests.
+- Expanded all agent specifications with source tiers, point-in-time rules, validation, risk, and paper-execution controls.
 
 ## What works now
 
 - Static dashboard at `index.html`:
-  - Public NSE snapshot table
-  - Refresh/as-of/status warning
+  - Public real snapshot table
+  - Source/refreshed/as-of/status warning
   - Separate synthetic demo watchlist
   - Browser-local paper buy/sell ledger
   - Research-role stance board
-  - Resettable demo account
-- Agent instructions under [`agents/`](agents/):
-  - [Coordinator](agents/coordinator.md)
-  - [Data quality](agents/data_quality.md)
-  - [Fundamentals](agents/fundamentals.md)
-  - [Macro and sector](agents/macro_sector.md)
-  - [Market regime](agents/market_regime.md)
-  - [Market microstructure](agents/microstructure.md)
-  - [News and events](agents/news_events.md)
-  - [Paper execution](agents/paper_execution.md)
-  - [Quant forecasting](agents/quant_forecasting.md)
-  - [Risk and skeptic](agents/risk.md)
-  - [Technical analysis](agents/technical.md)
+- Agent instructions under [`agents/`](agents/).
 - Shared contract under [`docs/agent-contract.md`](docs/agent-contract.md).
 - Source and refresh policy under [`docs/data-sources.md`](docs/data-sources.md).
 - Testing guide under [`docs/testing.md`](docs/testing.md).
@@ -52,22 +39,28 @@ A public static dashboard and research playbook for Indian equities. It includes
 
 ## Real snapshot behavior
 
-The snapshot updater requests public NSE quote pages for the configured symbols. It records:
+The snapshot updater records:
 
 - Source and source URL
-- Symbol, company name, ISIN where returned
+- Symbol and company name
 - Last price and previous close
 - Change and percentage change
-- Open/high/low/volume fields where available
+- Open/high/low/volume fields where returned
 - Refresh time in IST
 - Per-symbol errors
 - Overall `AVAILABLE` or `UNAVAILABLE` status
 
-GitHub Actions scheduled jobs are periodic, not exact, continuous, or guaranteed. The public NSE endpoint can reject automated requests or change formats. On failure, the real panel displays unavailable and the demo panel remains unaffected.
+GitHub Actions scheduled jobs are periodic, not exact or continuous. Public endpoints can reject automated requests or change formats.
+
+## Fallback behavior
+
+NSE public quote access is attempted first. If NSE is unavailable or returns HTTP 403, the updater attempts Yahoo public `.NS` chart data. Yahoo fallback data is clearly marked delayed/unverified and is not an NSE, broker, or exchange-authorized real-time feed.
+
+If neither source provides a row, the real panel displays `UNAVAILABLE`. Demo/synthetic values are never substituted into the real-price panel.
 
 ## Paper trading
 
-The paper ledger uses synthetic demo instruments: `DEMO-A`, `DEMO-B`, `DEMO-C`, and `DEMO-D`. It never substitutes the public NSE snapshot into a fill.
+The paper ledger uses synthetic demo instruments: `DEMO-A`, `DEMO-B`, `DEMO-C`, and `DEMO-D`. It never substitutes the public snapshot into a fill.
 
 - Initial cash: ₹100,000
 - Fee: 0.10% illustrative fee
@@ -84,9 +77,9 @@ Clear browser site data to reset the account.
 |---|---|---|
 | CI | Push, pull request, manual | Validate JSON, JavaScript, tests |
 | Deploy Pages | Push, schedule, manual | Build/deploy static dashboard |
-| Refresh Public NSE Snapshot | Schedule every 30 minutes weekdays, manual | Fetch and commit public NSE snapshot |
+| Refresh Public NSE Snapshot | Push for updater changes, schedule, manual | Fetch NSE, then Yahoo fallback, and commit snapshot |
 
-GitHub Pages is static and cannot maintain a WebSocket or store broker credentials. True live streaming would require a separately hosted server-side adapter and an authorized provider/feed.
+GitHub Pages is static and cannot maintain a WebSocket or store broker credentials. True live streaming requires a separately hosted server-side adapter and an authorized provider/feed.
 
 ## Run locally
 
@@ -102,7 +95,7 @@ To run a snapshot refresh locally:
 NSE_SYMBOLS=RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK python scripts/update_real_market.py
 ```
 
-The local updater requires outbound NSE access and does not place orders.
+The local updater requires outbound data access and does not place orders.
 
 ## GitHub Pages
 
@@ -128,13 +121,7 @@ See [data source and live-feed notes](docs/data-sources.md).
 
 ## Validation
 
-CI validates:
-
-- Demo JSON structure and synthetic labels
-- Real snapshot JSON structure and source/status fields
-- JavaScript syntax
-- Paper-ledger safety guards
-- JSON instrument prices and synthetic/demo separation
+CI validates demo JSON, real snapshot JSON, source/status fields, JavaScript syntax, paper-ledger safety guards, and synthetic/demo separation.
 
 Future strategy models must use chronological point-in-time testing, walk-forward splits, costs/slippage, and untouched out-of-sample periods.
 
