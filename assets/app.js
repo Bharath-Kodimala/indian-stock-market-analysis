@@ -90,7 +90,7 @@ function renderRealSnapshot(snapshot) {
   const rows = $("real-rows");
   if (!snapshot || snapshot.synthetic) {
     status.textContent = "Unavailable: synthetic data cannot be displayed as a real snapshot.";
-    rows.innerHTML = '<tr><td colspan="6" class="muted">No source-verifiable NSE snapshot loaded.</td></tr>';
+    rows.innerHTML = '<tr><td colspan="6" class="muted">No source-verifiable snapshot loaded.</td></tr>';
     return;
   }
 
@@ -106,16 +106,47 @@ function renderRealSnapshot(snapshot) {
   rows.innerHTML = instruments.map((item) => `<tr><td class="symbol-cell"><strong>${safeText(item.symbol)}</strong><small>${safeText(item.name)}</small></td><td>${money(item.last_price)}</td><td class="${cssSign(item.change)}">${item.change == null ? "—" : signedPct(item.change / (item.previous_close || item.last_price) * 100)}</td><td class="${cssSign(item.change_pct)}">${item.change_pct == null ? "—" : signedPct(item.change_pct)}</td><td>${item.previous_close == null ? "—" : money(item.previous_close)}</td><td><a href="${safeText(item.source_url)}" target="_blank" rel="noreferrer">${item.source.startsWith("Public Yahoo") ? "Yahoo fallback" : "NSE public source"}</a></td></tr>`).join("");
 }
 
-async function loadRealSnapshot() {
+function renderBacktests(backtests) {
+  const status = $("backtest-status");
+  const rows = $("backtest-rows");
+  const footnote = $("backtest-footnote");
+  const results = backtests.results || [];
+
+  if (backtests.status !== "AVAILABLE" || !results.length) {
+    status.textContent = `Backtest status: ${backtests.status || "UNAVAILABLE"}${backtests.as_of_ist ? ` · ${backtests.as_of_ist} IST` : ""}`;
+    rows.innerHTML = '<tr><td colspan="6" class="muted">No completed five-strategy result is available. No live-promotion claim is made.</td></tr>';
+    footnote.textContent = "Public/unverified source or insufficient history. The fixed replay must not be interpreted as an approved live strategy.";
+    return;
+  }
+
+  status.textContent = `Fixed replay available · ${backtests.start_date || "?"} to ${backtests.end_date || "?"} · Source: public/delayed fallback`;
+  rows.innerHTML = results.map((item) => `<tr><td><strong>${safeText(item.strategy)}</strong></td><td class="${cssSign(item.net_return_pct)}">${signedPct(item.net_return_pct)}</td><td>${signedPct(item.annualized_return_pct)}</td><td class="negative">${item.max_drawdown_pct.toFixed(2)}%</td><td>${item.trades}</td><td>${item.win_rate_pct.toFixed(2)}%</td></tr>`).join("");
+  footnote.textContent = `${backtests.source_warning || "Public data warning."} Initial fixed replay has no untouched walk-forward approval. Fee model: ${(backtests.fee_rate_per_turnover * 100).toFixed(3)}% of turnover.`;
+}
+
+async function loadJson(relative, onSuccess, onError) {
   try {
-    const response = await fetch("data/real-market.json", { cache: "no-store" });
-    if (!response.ok) throw new Error(`Real snapshot HTTP ${response.status}`);
-    renderRealSnapshot(await response.json());
+    const response = await fetch(relative, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status} for ${relative}`);
+    onSuccess(await response.json());
   } catch (error) {
-    console.error("Real snapshot unavailable.", error);
+    console.error(`Could not load ${relative}.`, error);
+    onError(error);
+  }
+}
+
+async function loadRealSnapshot() {
+  await loadJson("data/real-market.json", renderRealSnapshot, () => {
     $("real-status").textContent = "Public snapshot unavailable";
     $("real-rows").innerHTML = '<tr><td colspan="6" class="muted">The snapshot could not be loaded. No substitute price was used.</td></tr>';
-  }
+  });
+}
+
+async function loadBacktests() {
+  await loadJson("data/backtest-results.json", renderBacktests, () => {
+    $("backtest-status").textContent = "Backtest result unavailable";
+    $("backtest-rows").innerHTML = '<tr><td colspan="6" class="muted">No completed backtest result is available.</td></tr>';
+  });
 }
 
 function renderMarket() {
@@ -171,6 +202,7 @@ async function start() {
     market = await response.json();
     renderMarket();
     await loadRealSnapshot();
+    await loadBacktests();
     $("buy-button").addEventListener("click", () => trade("BUY"));
     $("sell-button").addEventListener("click", () => trade("SELL"));
     $("trade-symbol").addEventListener("change", () => selectInstrument(selectedSymbol()));
