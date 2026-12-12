@@ -4,31 +4,34 @@ let market;
 let selected = null;
 
 const $ = (id) => document.getElementById(id);
-const money = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
-const signedPct = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
+const money = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value));
+const signedPct = (value) => `${value >= 0 ? "+" : ""}${Number(value).toFixed(2)}%`;
 const cssSign = (value) => value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
-const safeText = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+const safeText = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
 
 function loadAccount() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (parsed && Number.isFinite(parsed.cash) && Array.isArray(parsed.holdings) && Array.isArray(parsed.ledger)) return parsed;
   } catch (error) {
-    console.warn("Paper account storage was invalid; using a fresh local demo account.", error);
+    console.warn("Paper account storage was invalid; using a fresh demo account.", error);
   }
   return { cash: 100000, holdings: {}, ledger: [] };
 }
 let account = loadAccount();
+
 function saveAccount() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(account)); }
   catch (error) { showMessage("Could not save this browser's paper ledger. Check local storage settings.", true); }
   renderAccount();
 }
+
 function showMessage(message, isError = false) {
   const el = $("trade-message");
   el.textContent = message;
   el.className = `trade-message${isError ? " negative" : ""}`;
 }
+
 function quote(symbol) { return market.instruments.find((item) => item.symbol === symbol); }
 function selectedSymbol() { return $("trade-symbol").value || selected || market.instruments[0].symbol; }
 
@@ -37,20 +40,22 @@ function stanceForTechnical(item) {
   if (item.change_pct <= -0.7 && item.rsi14 > 30) return "BEARISH";
   return "NEUTRAL";
 }
+
 function roleReports(item) {
   const technical = stanceForTechnical(item);
   return [
     { name: "Market regime", stance: market.index.change_pct > 0.5 ? "BULLISH" : market.index.change_pct < -0.5 ? "BEARISH" : "NEUTRAL", note: `Synthetic index move ${signedPct(market.index.change_pct)}; fixture only.` },
-    { name: "Technical", stance: technical, note: `Illustrative rule: daily change ${signedPct(item.change_pct)}, RSI ${item.rsi14}. Not a validated strategy.` },
+    { name: "Technical", stance: technical, note: `Illustrative rule: daily change ${signedPct(item.change_pct)}, RSI ${item.rsi14}. Not validated.` },
     { name: "Fundamentals", stance: "UNAVAILABLE", note: "No dated company filings or financial statements are connected." },
     { name: "News / events", stance: "UNAVAILABLE", note: "No verified, timestamped headlines or exchange filings are connected." },
     { name: "Macro / sector", stance: "UNAVAILABLE", note: "No point-in-time RBI, MoSPI, or sector dataset is loaded." },
     { name: "Microstructure", stance: "UNAVAILABLE", note: "No entitled live bid/ask or order-book feed is connected." },
     { name: "Quant forecast", stance: "NO_TRADE", note: "No calibrated model or out-of-sample evaluation; no probability produced." },
-    { name: "Risk reviewer", stance: "WARN", note: "Synthetic data and simplified fills make this unsuitable for trade decisions." },
+    { name: "Risk reviewer", stance: "WARN", note: "Synthetic data and simplified fills make this unsuitable for decisions." },
     { name: "Coordinator", stance: "NO_TRADE", note: "Demo fixture plus missing sources: no real market stance." }
   ];
 }
+
 function renderAgents(item) {
   $("agent-cards").innerHTML = roleReports(item).map((report) => {
     const cls = report.stance.toLowerCase().replace(/[^a-z_]/g, "");
@@ -59,12 +64,14 @@ function renderAgents(item) {
   $("regime-value").textContent = roleReports(item)[0].stance;
   $("regime-value").className = `stance-${roleReports(item)[0].stance.toLowerCase()}`;
 }
+
 function renderSparkline(values) {
   const width = 400, height = 50, pad = 3;
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
   const points = values.map((value, i) => `${(i / (values.length - 1)) * width},${height - pad - ((value - min) / span) * (height - 2 * pad)}`).join(" ");
   $("sparkline").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Synthetic demo price series"><polyline points="${points}" fill="none" stroke="#72b8ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
 }
+
 function selectInstrument(symbol) {
   selected = symbol;
   const item = quote(symbol);
@@ -77,9 +84,42 @@ function selectInstrument(symbol) {
   renderSparkline(item.sparkline);
   renderAccount();
 }
+
+function renderRealSnapshot(snapshot) {
+  const status = $("real-status");
+  const rows = $("real-rows");
+  if (!snapshot || snapshot.synthetic) {
+    status.textContent = "Unavailable: synthetic data cannot be displayed as a real snapshot.";
+    rows.innerHTML = '<tr><td colspan="6" class="muted">No source-verifiable NSE snapshot loaded.</td></tr>';
+    return;
+  }
+
+  const instruments = snapshot.instruments || [];
+  if (snapshot.data_status !== "AVAILABLE" || !instruments.length) {
+    status.textContent = `NSE snapshot unavailable${snapshot.as_of_ist ? ` · Last refresh: ${snapshot.as_of_ist}` : ""}`;
+    rows.innerHTML = '<tr><td colspan="6" class="muted">No source-verifiable prices loaded. Demo paper trading remains unaffected.</td></tr>';
+    return;
+  }
+
+  status.textContent = `Public NSE snapshot · Refreshed ${snapshot.as_of_ist || "unknown time"} IST · Not guaranteed live`;
+  rows.innerHTML = instruments.map((item) => `<tr><td class="symbol-cell"><strong>${safeText(item.symbol)}</strong><small>${safeText(item.name)}</small></td><td>${money(item.last_price)}</td><td class="${cssSign(item.change)}">${item.change == null ? "—" : signedPct(item.change / (item.previous_close || item.last_price) * 100)}</td><td class="${cssSign(item.change_pct)}">${item.change_pct == null ? "—" : signedPct(item.change_pct)}</td><td>${item.previous_close == null ? "—" : money(item.previous_close)}</td><td><a href="${safeText(item.source_url)}" target="_blank" rel="noreferrer">NSE public source</a></td></tr>`).join("");
+}
+
+async function loadRealSnapshot() {
+  try {
+    const response = await fetch("data/real-market.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`Real snapshot HTTP ${response.status}`);
+    renderRealSnapshot(await response.json());
+  } catch (error) {
+    console.error("Real snapshot unavailable.", error);
+    $("real-status").textContent = "Public NSE snapshot unavailable";
+    $("real-rows").innerHTML = '<tr><td colspan="6" class="muted">The snapshot could not be loaded. No substitute price was used.</td></tr>';
+  }
+}
+
 function renderMarket() {
-  $("data-status").textContent = `${market.mode} · NOT LIVE`;
-  $("as-of").textContent = `Fixture timestamp: ${market.as_of_ist} · ${market.timezone}`;
+  $("demo-status").textContent = `${market.mode} · NOT LIVE`;
+  $("demo-as-of").textContent = `Fixture timestamp: ${market.as_of_ist} · ${market.timezone}`;
   $("index-price").textContent = money(market.index.value);
   $("index-change").textContent = signedPct(market.index.change_pct);
   $("index-change").className = `change ${cssSign(market.index.change_pct)}`;
@@ -88,6 +128,7 @@ function renderMarket() {
   document.querySelectorAll("tr[data-symbol]").forEach((row) => row.addEventListener("click", () => selectInstrument(row.dataset.symbol)));
   selectInstrument(market.instruments[0].symbol);
 }
+
 function renderAccount() {
   if (!market) return;
   const symbol = selectedSymbol();
@@ -99,6 +140,7 @@ function renderAccount() {
   const rows = [...account.ledger].reverse();
   $("ledger-rows").innerHTML = rows.length ? rows.map((trade) => `<tr><td>${safeText(trade.time)}</td><td>${safeText(trade.symbol)}</td><td class="${trade.side === "BUY" ? "positive" : "negative"}">${trade.side}</td><td>${trade.quantity}</td><td>${money(trade.price)}</td><td>${money(trade.fee)}</td></tr>`).join("") : '<tr><td colspan="6" class="muted">No paper trades yet.</td></tr>';
 }
+
 function trade(side) {
   const symbol = selectedSymbol();
   const item = quote(symbol);
@@ -120,12 +162,14 @@ function trade(side) {
   saveAccount();
   showMessage(`${side} simulated: ${quantity} ${symbol} at ${money(item.price)}. No broker order was sent.`);
 }
+
 async function start() {
   try {
     const response = await fetch("data/demo-market.json", { cache: "no-store" });
     if (!response.ok) throw new Error(`Demo data request failed: HTTP ${response.status}`);
     market = await response.json();
     renderMarket();
+    await loadRealSnapshot();
     $("buy-button").addEventListener("click", () => trade("BUY"));
     $("sell-button").addEventListener("click", () => trade("SELL"));
     $("trade-symbol").addEventListener("change", () => selectInstrument(selectedSymbol()));
@@ -137,9 +181,10 @@ async function start() {
     });
   } catch (error) {
     console.error("Dashboard failed to load demo data.", error);
-    $("data-status").textContent = "Data unavailable";
+    $("demo-status").textContent = "Demo data unavailable";
     $("agent-cards").textContent = "Cannot load the demo snapshot. Check the data file and reload.";
     showMessage("Dashboard could not load its fixture data. No synthetic fallback was substituted.", true);
   }
 }
+
 start();
