@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Human review and approval page for the Indian market research system.">
+  <title>Human Review | Indian Market Analysis</title>
+  <link rel="stylesheet" href="assets/styles.css?v=20261212-approval">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Indian Market Analysis home"><span class="brand-mark">IN</span><span>Market Lab <small>INDIA EQUITIES</small></span></a>
+    <div class="topbar-right"><span class="pill paper-pill">HUMAN REVIEW</span><span class="pill">NO LIVE ORDERS</span></div>
+  </header>
+
+  <main class="page-shell approval-page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">WEEKLY APPROVAL QUEUE</p>
+        <h1>Review proposed changes</h1>
+        <p class="subhead">Approval is recorded through authenticated GitHub Issue comments. This page does not enable live trading.</p>
+      </div>
+    </section>
+
+    <aside class="warning"><strong>Approval scope:</strong> this first review workflow approves or rejects research/report/process changes only. It does not authorize real broker orders.</aside>
+
+    <section class="panel approval-summary">
+      <div class="panel-heading"><div><p class="eyebrow">CURRENT REPORT</p><h2 id="approval-title">Loading weekly report…</h2></div><span class="tag">REVIEW ONLY</span></div>
+      <dl class="approval-facts">
+        <div><dt>Report ID</dt><dd id="approval-report-id">—</dd></div>
+        <div><dt>Generated</dt><dd id="approval-generated">—</dd></div>
+        <div><dt>Snapshot status</dt><dd id="approval-snapshot-status">—</dd></div>
+        <div><dt>Backtest status</dt><dd id="approval-backtest-status">—</dd></div>
+        <div><dt>Live orders</dt><dd>Disabled</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel approval-summary">
+      <div class="panel-heading"><div><p class="eyebrow">HISTORICAL RESULT SUMMARY</p><h2>Five fixed replay strategies</h2></div><span class="tag">NOT WALK-FORWARD APPROVED</span></div>
+      <div id="approval-backtest-warning" class="real-status">Loading strategy evidence…</div>
+      <div class="table-scroll">
+        <table><thead><tr><th>Strategy</th><th>Net return</th><th>Max drawdown</th><th>Trades</th></tr></thead><tbody id="approval-backtest-rows"><tr><td colspan="4">Loading…</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section class="panel approval-card">
+      <div class="panel-heading"><div><p class="eyebrow">AUTHENTICATED APPROVAL</p><h2>Open the GitHub review issue</h2></div></div>
+      <p>Sign in to GitHub as the repository owner. Add a comment to Issue <strong>#1</strong> using one exact command:</p>
+      <div class="approval-command-grid">
+        <div><span>Approve current repository state</span><code id="approve-command">/approve</code><button id="copy-approve" class="button primary">Copy approve command</button></div>
+        <div><span>Reject proposed changes</span><code id="reject-command">/reject</code><button id="copy-reject" class="button secondary">Copy reject command</button></div>
+      </div>
+      <div class="approval-actions">
+        <a id="open-issue" class="button primary" href="https://github.com/Bharath-Kodimala/indian-stock-market-analysis/issues/1" target="_blank" rel="noreferrer">Open Issue #1</a>
+        <a class="button secondary" href="docs/MASTER_PLAN.md">Review master plan</a>
+        <a class="button secondary" href="data/weekly-reports/latest.md" target="_blank">Open weekly report</a>
+      </div>
+      <p class="footnote">No public button on this page can create an approval by itself. Only an owner-authenticated GitHub issue comment triggers the approval workflow.</p>
+    </section>
+
+    <section class="panel approval-summary">
+      <div class="panel-heading"><div><p class="eyebrow">APPROVAL RECORDS</p><h2>Latest decision files</h2></div></div>
+      <p id="approval-status-list" class="footnote">No approval record has been loaded.</p>
+      <a class="button secondary" href="data/approvals/" target="_blank">Open approval data folder</a>
+    </section>
+  </main>
+
+  <footer><span>Human review · GitHub-authenticated comment · No live broker access</span><a href="./">Back to dashboard</a></footer>
+
+  <script src="assets/approval.js?v=20261212" defer></script>
+</body>
+</html>
