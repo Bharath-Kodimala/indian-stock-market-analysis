@@ -1,0 +1,12 @@
+{
+  "report_id": null,
+  "generated_at_ist": null,
+  "real_snapshot": {
+    "status": "NOT_RUN"
+  },
+  "backtests": {
+    "status": "NOT_RUN"
+  },
+  "live_enabled": false,
+  "approval_required": true
+}
