@@ -67,35 +67,27 @@ def main():
         lines.extend(["No completed strategy results were available.", ""])
 
     lines.extend([
-        "## Risk and approval gate",
-        "",
+        "## Risk and approval gate", "",
         "- Live order code: disabled",
         "- Paper trading: browser-local demo or future server-side paper engine",
         "- Human approval: required for every live candidate",
         "- No strategy result is sufficient alone for live promotion",
-        "- A future live candidate must pass source, risk, paper, cost, and drawdown gates",
-        "",
-        "## Candidate change queue",
-        "",
+        "- A future live candidate must pass source, risk, paper, cost, and drawdown gates", "",
+        "## Candidate change queue", "",
         "- Add true chronological train/validation/test split",
         "- Add corporate-action-adjusted five-year bars",
         "- Add spread/slippage/liquidity estimates",
         "- Add one market-hours paper replay",
         "- Add a sector/regime breakdown",
-        "- Open a pull request or issue for every agent/workflow/model change",
-        "",
-        "## Required actions",
-        "",
+        "- Open a pull request or issue for every agent/workflow/model change", "",
+        "## Required actions", "",
         "1. Review this report and source-status evidence.",
         "2. Approve or reject each proposed model/process change.",
         "3. Do not enable live trading from this report alone.",
-        "4. Review the workflow and commit history before deployment.",
-        "",
-        "## Source links",
-        "",
+        "4. Review the workflow and commit history before deployment.", "",
+        "## Source links", "",
         f"- Backtest data: `{backtests.get('source', 'Unavailable')}`",
-        f"- Real snapshot source: {real.get('source_url', 'Unavailable')}",
-        "",
+        f"- Real snapshot source: {real.get('source_url', 'Unavailable')}", "",
     ])
 
     markdown = "\n".join(lines)
@@ -112,12 +104,13 @@ def main():
     }
     (REPORT_DIR / "latest.json").write_text(json.dumps(report_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    smtp_host = os.getenv("SMTP_HOST")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.getenv("SMTP_USER")
-    smtp_password = os.getenv("SMTP_PASSWORD")
-    smtp_to = os.getenv("SMTP_TO_ADDRESS")
-    smtp_from = os.getenv("SMTP_FROM_ADDRESS", smtp_user)
+    smtp_host = os.getenv("SMTP_HOST", "").strip()
+    smtp_port_text = os.getenv("SMTP_PORT", "587").strip()
+    smtp_port = int(smtp_port_text) if smtp_port_text.isdigit() else 587
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "")
+    smtp_to = os.getenv("SMTP_TO_ADDRESS", "").strip()
+    smtp_from = os.getenv("SMTP_FROM_ADDRESS", smtp_user).strip()
 
     if smtp_host and smtp_user and smtp_password and smtp_to and smtp_from:
         message = EmailMessage()
@@ -126,12 +119,17 @@ def main():
         message["To"] = smtp_to
         message.set_content(markdown)
         context = ssl.create_default_context()
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as smtp:
-            smtp.ehlo()
-            smtp.starttls(context=context)
-            smtp.ehlo()
-            smtp.login(smtp_user, smtp_password)
-            smtp.send_message(message)
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, context=context, timeout=30) as smtp:
+                smtp.login(smtp_user, smtp_password)
+                smtp.send_message(message)
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as smtp:
+                smtp.ehlo()
+                smtp.starttls(context=context)
+                smtp.ehlo()
+                smtp.login(smtp_user, smtp_password)
+                smtp.send_message(message)
         print(json.dumps({"mail": "sent", "report": "latest.md"}))
     else:
         print(json.dumps({"mail": "not_configured", "report": "latest.md", "artifact": "data/weekly-reports/latest.md"}))
