@@ -6,7 +6,7 @@
   <meta name="description" content="Indian equities dashboard with public real-market snapshots and paper trading.">
   <title>Indian Market Analysis</title>
   <link rel="stylesheet" href="assets/styles.css?v=20261212">
-  <script src="assets/app.js?v=20261212-2" defer></script>
+  <script src="assets/app.js?v=20261212-approval" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -50,7 +50,7 @@
         <table><thead><tr><th>Strategy</th><th>Net return</th><th>Annualized</th><th>Max drawdown</th><th>Trades</th><th>Win rate</th></tr></thead><tbody id="backtest-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table>
       </div>
       <p id="backtest-footnote" class="footnote">The fixed replay is a research test, not evidence for live trading.</p>
-      <div class="backtest-actions"><a class="button secondary" href="docs/testing.md">Testing protocol</a><a class="button secondary" href="docs/live-approval.md">Approval policy</a><a class="button secondary" href="data/backtest-results.json" target="_blank">Raw JSON</a></div>
+      <div class="backtest-actions"><a class="button secondary" href="docs/testing.md">Testing protocol</a><a class="button secondary" href="docs/live-approval.md">Approval policy</a><a class="button secondary" href="approval.html">Human approval page</a><a class="button secondary" href="data/backtest-results.json" target="_blank">Raw JSON</a></div>
     </section>
 
     <div class="content-grid">
@@ -87,7 +87,7 @@
     <section class="info-grid">
       <article class="info-card"><p class="eyebrow">DATA POLICY</p><h2>Source before signal</h2><p>Public snapshots are not guaranteed live or licensed for redistribution. Verify entitlement and terms. See <a href="docs/data-sources.md">data source notes</a>.</p></article>
       <article class="info-card"><p class="eyebrow">TESTING POLICY</p><h2>Validate out of sample</h2><p>Use point-in-time data, walk-forward tests, costs, and baselines. Public snapshots are not performance evidence. Read <a href="docs/testing.md">the testing guide</a>.</p></article>
-      <article class="info-card"><p class="eyebrow">LIVE APPROVAL</p><h2>Human gate required</h2><p>Live trading is disabled. Read <a href="docs/live-approval.md">the approval policy</a> and <a href="docs/MASTER_PLAN.md">master plan</a>.</p></article>
+      <article class="info-card"><p class="eyebrow">LIVE APPROVAL</p><h2>Human gate required</h2><p>Live trading is disabled. Read <a href="docs/live-approval.md">the approval policy</a>, <a href="docs/MASTER_PLAN.md">master plan</a>, or open <a href="approval.html">the human approval page</a>.</p></article>
     </section>
   </main>
   <footer><span>Public snapshot demo · Five strategy tests · Synthetic paper trading · No live orders</span><a href="https://github.com/Bharath-Kodimala/indian-stock-market-analysis">View source</a></footer>
