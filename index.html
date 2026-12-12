@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Indian equities dashboard with public real-market snapshots and a paper-only simulator.">
+  <meta name="description" content="Indian equities dashboard with public real-market snapshots and paper trading.">
   <title>Indian Market Analysis</title>
   <link rel="stylesheet" href="assets/styles.css?v=20261212">
-  <script src="assets/app.js?v=20261212" defer></script>
+  <script src="assets/app.js?v=20261212-2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -15,7 +15,7 @@
   </header>
   <main class="page-shell">
     <section class="intro">
-      <div><p class="eyebrow">MULTI-AGENT RESEARCH WORKBENCH</p><h1>Indian Stock Market Analysis</h1><p class="subhead">Public real-market snapshots plus a separate synthetic paper-trading sandbox.</p></div>
+      <div><p class="eyebrow">MULTI-AGENT RESEARCH WORKBENCH</p><h1>Indian Stock Market Analysis</h1><p class="subhead">Public real-market snapshots, five strategy tests, and a synthetic paper-trading sandbox.</p></div>
       <div class="asof"><span class="status-dot"></span><span id="demo-status">Loading demo snapshot…</span><small id="demo-as-of"></small></div>
     </section>
 
@@ -37,14 +37,27 @@
       <div class="table-scroll">
         <table><thead><tr><th>Instrument</th><th>Last price</th><th>Change</th><th>Change %</th><th>Previous close</th><th>Source</th></tr></thead><tbody id="real-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table>
       </div>
-      <p class="footnote">Source: NSE public endpoint first, Yahoo public `.NS` chart fallback second. Both public snapshots may be delayed or unavailable. This is not investment advice or an authorized real-time/redistributable exchange feed.</p>
+      <p class="footnote">Source: NSE public endpoint first, Yahoo public `.NS` chart fallback second. Both may be delayed or unavailable. This is not investment advice or an authorized real-time feed.</p>
+    </section>
+
+    <section class="panel backtest-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">HISTORICAL TESTS</p><h2>Five strategy fixed replay</h2></div>
+        <span class="tag">NOT YET WALK-FORWARD APPROVED</span>
+      </div>
+      <div id="backtest-status" class="real-status">Loading backtest status…</div>
+      <div class="table-scroll">
+        <table><thead><tr><th>Strategy</th><th>Net return</th><th>Annualized</th><th>Max drawdown</th><th>Trades</th><th>Win rate</th></tr></thead><tbody id="backtest-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+      </div>
+      <p id="backtest-footnote" class="footnote">The fixed replay is a research test, not evidence for live trading.</p>
+      <div class="backtest-actions"><a class="button secondary" href="docs/testing.md">Testing protocol</a><a class="button secondary" href="docs/live-approval.md">Approval policy</a><a class="button secondary" href="data/backtest-results.json" target="_blank">Raw JSON</a></div>
     </section>
 
     <div class="content-grid">
       <section class="panel market-panel">
         <div class="panel-heading"><div><p class="eyebrow">WATCHLIST</p><h2>Demo instruments</h2></div><span class="tag">SYNTHETIC FIXTURES</span></div>
         <div class="table-scroll"><table><thead><tr><th>Instrument</th><th>Last*</th><th>Change*</th><th>RSI*</th><th>Volume*</th></tr></thead><tbody id="quote-rows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-        <p class="footnote">*Illustrative synthetic values. They are separate from the real snapshot and not exchange prices.</p>
+        <p class="footnote">*Illustrative synthetic values. Separate from real snapshot and paper fills.</p>
         <div class="selected-box"><span class="card-label">SELECTED DEMO INSTRUMENT</span><div class="selected-line"><strong id="selected-symbol">—</strong><span id="selected-price">—</span></div><div class="sparkline" id="sparkline" aria-label="Synthetic demo price path"></div></div>
       </section>
 
@@ -62,22 +75,21 @@
 
     <section class="panel agents-panel">
       <div class="panel-heading"><div><p class="eyebrow">RESEARCH ROLES</p><h2>Agent stance board</h2></div><span class="tag">DEMO RULES · NOT ADVICE</span></div>
-      <p class="section-note">Roles with no valid source data report unavailable. The technical/regime labels below are generated from synthetic fixtures and must not be interpreted from the public snapshot.</p>
+      <p class="section-note">Roles with no valid source data report unavailable. Technical/regime labels are synthetic and not public-snapshot predictions.</p>
       <div id="agent-cards" class="agent-grid"><p>Loading role output…</p></div>
     </section>
 
     <section class="panel ledger-panel">
       <div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Paper ledger</h2></div><button id="reset-button" class="button danger">Reset paper account</button></div>
       <div class="table-scroll"><table><thead><tr><th>Time (IST)</th><th>Instrument</th><th>Side</th><th>Qty</th><th>Demo fill</th><th>Demo fee</th></tr></thead><tbody id="ledger-rows"><tr><td colspan="6" class="muted">No paper trades yet.</td></tr></tbody></table></div>
-      <p class="footnote">Demo fills use synthetic fixture prices; they are not realistic exchange executions.</p>
     </section>
 
     <section class="info-grid">
       <article class="info-card"><p class="eyebrow">DATA POLICY</p><h2>Source before signal</h2><p>Public snapshots are not guaranteed live or licensed for redistribution. Verify entitlement and terms. See <a href="docs/data-sources.md">data source notes</a>.</p></article>
-      <article class="info-card"><p class="eyebrow">TESTING POLICY</p><h2>Validate out of sample</h2><p>Use point-in-time data, walk-forward tests, realistic costs, and baselines. Public snapshots are not performance evidence. Read the <a href="docs/testing.md">testing guide</a>.</p></article>
-      <article class="info-card"><p class="eyebrow">AUTOMATION</p><h2>Periodic, not streaming</h2><p>GitHub Actions refreshes a snapshot periodically and Pages redeploys static files. It does not run a WebSocket feed. See <a href="docs/deployment.md">deployment notes</a>.</p></article>
+      <article class="info-card"><p class="eyebrow">TESTING POLICY</p><h2>Validate out of sample</h2><p>Use point-in-time data, walk-forward tests, costs, and baselines. Public snapshots are not performance evidence. Read <a href="docs/testing.md">the testing guide</a>.</p></article>
+      <article class="info-card"><p class="eyebrow">LIVE APPROVAL</p><h2>Human gate required</h2><p>Live trading is disabled. Read <a href="docs/live-approval.md">the approval policy</a> and <a href="docs/MASTER_PLAN.md">master plan</a>.</p></article>
     </section>
   </main>
-  <footer><span>Public snapshot demo · Synthetic paper trading · No financial advice</span><a href="https://github.com/Bharath-Kodimala/indian-stock-market-analysis">View source</a></footer>
+  <footer><span>Public snapshot demo · Five strategy tests · Synthetic paper trading · No live orders</span><a href="https://github.com/Bharath-Kodimala/indian-stock-market-analysis">View source</a></footer>
 </body>
 </html>
