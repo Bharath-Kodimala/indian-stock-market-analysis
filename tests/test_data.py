@@ -36,5 +36,35 @@ class DemoMarketDataTests(unittest.TestCase):
             self.assertTrue(item["symbol"].startswith("DEMO-"))
 
 
+class PublicRealSnapshotTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with (ROOT / "data" / "real-market.json").open(encoding="utf-8") as handle:
+            cls.data = json.load(handle)
+
+    def test_real_snapshot_is_not_marked_synthetic(self):
+        self.assertIs(self.data["synthetic"], False)
+        self.assertEqual(self.data["mode"], "PUBLIC_NSE_SNAPSHOT")
+        self.assertEqual(self.data["timezone"], "Asia/Kolkata")
+        self.assertIn("source", self.data)
+        self.assertIn("source_url", self.data)
+        self.assertIn("warning", self.data)
+
+    def test_real_status_and_errors_are_structured(self):
+        self.assertIn(self.data["data_status"], {"AVAILABLE", "UNAVAILABLE"})
+        self.assertIsInstance(self.data["instruments"], list)
+        self.assertIsInstance(self.data["errors"], list)
+
+    def test_available_real_rows_are_valid(self):
+        symbols = [item["symbol"] for item in self.data["instruments"]]
+        self.assertEqual(len(symbols), len(set(symbols)))
+        for item in self.data["instruments"]:
+            with self.subTest(symbol=item["symbol"]):
+                self.assertTrue(item["symbol"])
+                self.assertGreater(item["last_price"], 0)
+                self.assertIn("source", item)
+                self.assertIn("source_url", item)
+
+
 if __name__ == "__main__":
     unittest.main()
