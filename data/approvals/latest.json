@@ -1,0 +1,10 @@
+{
+  "decision": "none",
+  "scope": "research_review_only",
+  "created_at_ist": null,
+  "approved_by": null,
+  "report_id": null,
+  "commit_sha": null,
+  "live_enabled": false,
+  "approval_required": true
+}
