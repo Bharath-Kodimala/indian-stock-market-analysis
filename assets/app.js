@@ -96,13 +96,14 @@ function renderRealSnapshot(snapshot) {
 
   const instruments = snapshot.instruments || [];
   if (snapshot.data_status !== "AVAILABLE" || !instruments.length) {
-    status.textContent = `NSE snapshot unavailable${snapshot.as_of_ist ? ` · Last refresh: ${snapshot.as_of_ist}` : ""}`;
+    status.textContent = `Public snapshot unavailable${snapshot.as_of_ist ? ` · Last refresh: ${snapshot.as_of_ist}` : ""}`;
     rows.innerHTML = '<tr><td colspan="6" class="muted">No source-verifiable prices loaded. Demo paper trading remains unaffected.</td></tr>';
     return;
   }
 
-  status.textContent = `Public NSE snapshot · Refreshed ${snapshot.as_of_ist || "unknown time"} IST · Not guaranteed live`;
-  rows.innerHTML = instruments.map((item) => `<tr><td class="symbol-cell"><strong>${safeText(item.symbol)}</strong><small>${safeText(item.name)}</small></td><td>${money(item.last_price)}</td><td class="${cssSign(item.change)}">${item.change == null ? "—" : signedPct(item.change / (item.previous_close || item.last_price) * 100)}</td><td class="${cssSign(item.change_pct)}">${item.change_pct == null ? "—" : signedPct(item.change_pct)}</td><td>${item.previous_close == null ? "—" : money(item.previous_close)}</td><td><a href="${safeText(item.source_url)}" target="_blank" rel="noreferrer">NSE public source</a></td></tr>`).join("");
+  const sourceName = snapshot.source === "Public Yahoo chart fallback for NSE-listed symbols" ? "Public Yahoo fallback (.NS; delayed/unverified)" : "Public NSE snapshot";
+  status.textContent = `${sourceName} · Refreshed ${snapshot.as_of_ist || "unknown time"} IST · Not guaranteed live`;
+  rows.innerHTML = instruments.map((item) => `<tr><td class="symbol-cell"><strong>${safeText(item.symbol)}</strong><small>${safeText(item.name)}</small></td><td>${money(item.last_price)}</td><td class="${cssSign(item.change)}">${item.change == null ? "—" : signedPct(item.change / (item.previous_close || item.last_price) * 100)}</td><td class="${cssSign(item.change_pct)}">${item.change_pct == null ? "—" : signedPct(item.change_pct)}</td><td>${item.previous_close == null ? "—" : money(item.previous_close)}</td><td><a href="${safeText(item.source_url)}" target="_blank" rel="noreferrer">${item.source.startsWith("Public Yahoo") ? "Yahoo fallback" : "NSE public source"}</a></td></tr>`).join("");
 }
 
 async function loadRealSnapshot() {
@@ -112,7 +113,7 @@ async function loadRealSnapshot() {
     renderRealSnapshot(await response.json());
   } catch (error) {
     console.error("Real snapshot unavailable.", error);
-    $("real-status").textContent = "Public NSE snapshot unavailable";
+    $("real-status").textContent = "Public snapshot unavailable";
     $("real-rows").innerHTML = '<tr><td colspan="6" class="muted">The snapshot could not be loaded. No substitute price was used.</td></tr>';
   }
 }
