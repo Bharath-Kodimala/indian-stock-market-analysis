@@ -35,7 +35,7 @@ jobs:
         run: python scripts/update_real_market.py
 
       - name: Validate snapshot JSON
-        run: python -m json/tool data/real-market.json > /dev/null
+        run: python -m json.tool data/real-market.json > /dev/null
 
       - name: Commit snapshot if changed
         run: |
