@@ -1,6 +1,12 @@
 name: Sunday Research and Weekly Approval Report
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_historical_backtests.py"
+      - "scripts/generate_weekly_report.py"
+      - ".github/workflows/sunday-research.yml"
   schedule:
     - cron: "30 18 * * 6"
   workflow_dispatch:
