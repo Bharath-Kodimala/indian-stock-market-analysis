@@ -1,11 +1,212 @@
 {
-  "report_id": null,
-  "generated_at_ist": null,
+  "report_id": "20261212-223857",
+  "generated_at_ist": "2026-12-12T22:38:57+05:30",
   "real_snapshot": {
-    "status": "NOT_RUN"
+    "mode": "PUBLIC_REAL_MARKET_SNAPSHOT",
+    "synthetic": false,
+    "data_status": "AVAILABLE",
+    "timezone": "Asia/Kolkata",
+    "as_of_ist": "2026-12-12T21:47:29+05:30",
+    "source": "Public Yahoo chart fallback for NSE-listed symbols",
+    "source_url": "https://query1.finance.yahoo.com/",
+    "warning": "Periodic public snapshot. Not guaranteed live, licensed, exchange-complete, or redistributable. Verify before use.",
+    "instruments": [
+      {
+        "symbol": "RELIANCE",
+        "name": "Reliance Industries Limited",
+        "isin": null,
+        "last_price": 1284.7,
+        "previous_close": 1339.0,
+        "change": -54.299999999999955,
+        "change_pct": -4.055265123226285,
+        "open": null,
+        "day_high": 1291.0,
+        "day_low": 1269.0,
+        "volume": 13765575.0,
+        "recent_chart_close": 1284.699951171875,
+        "source": "Public Yahoo chart fallback (.NS; delayed/unverified)",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/RELIANCE.NS?range=5d&interval=1d"
+      },
+      {
+        "symbol": "TCS",
+        "name": "Tata Consultancy Services Limited",
+        "isin": null,
+        "last_price": 2646.6,
+        "previous_close": 2664.6,
+        "change": -18.0,
+        "change_pct": -0.6755235307363207,
+        "open": null,
+        "day_high": 2692.9,
+        "day_low": 2634.9,
+        "volume": 2731653.0,
+        "recent_chart_close": 2646.60009765625,
+        "source": "Public Yahoo chart fallback (.NS; delayed/unverified)",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/TCS.NS?range=5d&interval=1d"
+      },
+      {
+        "symbol": "HDFCBANK",
+        "name": "HDFC Bank Limited",
+        "isin": null,
+        "last_price": 867.65,
+        "previous_close": 869.0,
+        "change": -1.3500000000000227,
+        "change_pct": -0.15535097813579088,
+        "open": null,
+        "day_high": 874.0,
+        "day_low": 848.0,
+        "volume": 26257524.0,
+        "recent_chart_close": 867.6500244140625,
+        "source": "Public Yahoo chart fallback (.NS; delayed/unverified)",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/HDFCBANK.NS?range=5d&interval=1d"
+      },
+      {
+        "symbol": "INFY",
+        "name": "Infosys Limited",
+        "isin": null,
+        "last_price": 1204.0,
+        "previous_close": 1221.9,
+        "change": -17.90000000000009,
+        "change_pct": -1.4649316638022825,
+        "open": null,
+        "day_high": 1220.0,
+        "day_low": 1201.8,
+        "volume": 17731099.0,
+        "recent_chart_close": 1204.0,
+        "source": "Public Yahoo chart fallback (.NS; delayed/unverified)",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/INFY.NS?range=5d&interval=1d"
+      },
+      {
+        "symbol": "ICICIBANK",
+        "name": "ICICI Bank Limited",
+        "isin": null,
+        "last_price": 1674.0,
+        "previous_close": 1652.2,
+        "change": 21.799999999999955,
+        "change_pct": 1.3194528507444592,
+        "open": null,
+        "day_high": 1678.1,
+        "day_low": 1645.3,
+        "volume": 8238024.0,
+        "recent_chart_close": 1674.0,
+        "source": "Public Yahoo chart fallback (.NS; delayed/unverified)",
+        "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/ICICIBANK.NS?range=5d&interval=1d"
+      }
+    ],
+    "errors": [
+      {
+        "symbol": "RELIANCE",
+        "error": "HTTP Error 403: Forbidden",
+        "source": "NSE"
+      },
+      {
+        "symbol": "TCS",
+        "error": "HTTP Error 403: Forbidden",
+        "source": "NSE"
+      },
+      {
+        "symbol": "HDFCBANK",
+        "error": "HTTP Error 403: Forbidden",
+        "source": "NSE"
+      },
+      {
+        "symbol": "INFY",
+        "error": "HTTP Error 403: Forbidden",
+        "source": "NSE"
+      },
+      {
+        "symbol": "ICICIBANK",
+        "error": "HTTP Error 403: Forbidden",
+        "source": "NSE"
+      }
+    ]
   },
   "backtests": {
-    "status": "NOT_RUN"
+    "run_id": "20261212-223856",
+    "as_of_ist": "2026-12-12T22:38:56+05:30",
+    "status": "AVAILABLE",
+    "source": "Public Yahoo chart .NS historical fallback",
+    "source_warning": "Public/unverified/delayed data; not an authorized exchange feed.",
+    "universe": [
+      "RELIANCE",
+      "TCS",
+      "HDFCBANK",
+      "INFY",
+      "ICICIBANK"
+    ],
+    "start_date": "2021-12-13",
+    "end_date": "2026-12-11",
+    "initial_cash": 100000.0,
+    "fee_rate_per_turnover": 0.001,
+    "fill_model": "next-daily-close",
+    "walk_forward": "initial implementation: fixed in-sample replay without tuning; not an untouched test",
+    "source_errors": [],
+    "results": [
+      {
+        "strategy": "buy_hold",
+        "terminal_value": 115322.55,
+        "net_return_pct": 15.3226,
+        "annualized_return_pct": 2.9517,
+        "max_drawdown_pct": 29.0584,
+        "trades": 5,
+        "winning_symbol_days": 3079,
+        "losing_symbol_days": 3080,
+        "win_rate_pct": 49.9919,
+        "cost_model_pct_per_turnover": 0.1,
+        "fill_model": "next-daily-close"
+      },
+      {
+        "strategy": "sma_20_50",
+        "terminal_value": 84592.46,
+        "net_return_pct": -15.4075,
+        "annualized_return_pct": -3.3566,
+        "max_drawdown_pct": 21.0855,
+        "trades": 149,
+        "winning_symbol_days": 1488,
+        "losing_symbol_days": 1503,
+        "win_rate_pct": 49.7492,
+        "cost_model_pct_per_turnover": 0.1,
+        "fill_model": "next-daily-close"
+      },
+      {
+        "strategy": "rsi_14",
+        "terminal_value": 107091.65,
+        "net_return_pct": 7.0917,
+        "annualized_return_pct": 1.4079,
+        "max_drawdown_pct": 20.5017,
+        "trades": 157,
+        "winning_symbol_days": 1445,
+        "losing_symbol_days": 1451,
+        "win_rate_pct": 49.8964,
+        "cost_model_pct_per_turnover": 0.1,
+        "fill_model": "next-daily-close"
+      },
+      {
+        "strategy": "breakout_55",
+        "terminal_value": 90797.52,
+        "net_return_pct": -9.2025,
+        "annualized_return_pct": -1.9506,
+        "max_drawdown_pct": 14.3059,
+        "trades": 112,
+        "winning_symbol_days": 956,
+        "losing_symbol_days": 945,
+        "win_rate_pct": 50.2893,
+        "cost_model_pct_per_turnover": 0.1,
+        "fill_model": "next-daily-close"
+      },
+      {
+        "strategy": "momentum_20_5",
+        "terminal_value": 42596.63,
+        "net_return_pct": -57.4034,
+        "annualized_return_pct": -15.9816,
+        "max_drawdown_pct": 58.8485,
+        "trades": 915,
+        "winning_symbol_days": 1038,
+        "losing_symbol_days": 1032,
+        "win_rate_pct": 50.1449,
+        "cost_model_pct_per_turnover": 0.1,
+        "fill_model": "next-daily-close"
+      }
+    ]
   },
   "live_enabled": false,
   "approval_required": true
