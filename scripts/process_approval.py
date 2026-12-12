@@ -77,5 +77,5 @@ def main():
     print(json.dumps({"status": "recorded", "decision": decision, "record": str(record_path.relative_to(ROOT))}))
 
 
-if __main__ == "__main__":
+if __name__ == "__main__":
     main()
