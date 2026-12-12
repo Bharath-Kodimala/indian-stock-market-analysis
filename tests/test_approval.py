@@ -17,7 +17,7 @@ class ApprovalSafetyTests(unittest.TestCase):
         self.assertIn("github.event.issue.number == 1", workflow)
         self.assertIn("github.event.comment.user.login != github.repository_owner", workflow)
         self.assertIn("process_approval.py", workflow)
-        self.assertIn("live_enabled", workflow.replace("live_enabled", "live_enabled"))
+        self.assertIn("Live trading remains disabled", workflow)
 
     def test_approval_processor_does_not_enable_live_trading(self):
         processor = (ROOT / "scripts" / "process_approval.py").read_text(encoding="utf-8")
