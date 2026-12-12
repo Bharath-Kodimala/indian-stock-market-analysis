@@ -3,10 +3,31 @@
   "synthetic": false,
   "data_status": "UNAVAILABLE",
   "timezone": "Asia/Kolkata",
-  "as_of_ist": null,
+  "as_of_ist": "2026-12-12T21:46:32+05:30",
   "source": "NSE public quote-equity endpoint",
   "source_url": "https://www.nseindia.com/",
   "warning": "Periodic public snapshot. Not guaranteed live, licensed, exchange-complete, or redistributable. Verify before use.",
   "instruments": [],
-  "errors": []
+  "errors": [
+    {
+      "symbol": "RELIANCE",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "symbol": "TCS",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "symbol": "INFY",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ]
 }
