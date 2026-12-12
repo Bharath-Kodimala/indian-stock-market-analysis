@@ -1,0 +1,14 @@
+{
+  "run_id": null,
+  "as_of_ist": null,
+  "status": "NOT_RUN",
+  "source": "Public Yahoo chart .NS historical fallback",
+  "source_warning": "Public/unverified/delayed data; not an authorized exchange feed.",
+  "universe": ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK"],
+  "initial_cash": 100000,
+  "fee_rate_per_turnover": 0.001,
+  "fill_model": "next-daily-close",
+  "walk_forward": "initial implementation; fixed replay not yet validated",
+  "source_errors": [],
+  "results": []
+}
