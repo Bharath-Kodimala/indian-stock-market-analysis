@@ -1,0 +1,12 @@
+{
+  "mode": "PUBLIC_NSE_SNAPSHOT",
+  "synthetic": false,
+  "data_status": "UNAVAILABLE",
+  "timezone": "Asia/Kolkata",
+  "as_of_ist": null,
+  "source": "NSE public quote-equity endpoint",
+  "source_url": "https://www.nseindia.com/",
+  "warning": "Periodic public snapshot. Not guaranteed live, licensed, exchange-complete, or redistributable. Verify before use.",
+  "instruments": [],
+  "errors": []
+}
