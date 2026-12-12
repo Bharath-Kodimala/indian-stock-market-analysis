@@ -1,0 +1,83 @@
+name: Owner Human Approval Review
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: approval-review
+  cancel-in-progress: false
+
+jobs:
+  process-review:
+    if: github.event.issue.number == 1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify repository owner actor
+        if: github.event.comment.user.login != github.repository_owner
+        run: |
+          echo "Approval rejected: only the repository owner can approve." >&2
+          exit 1
+
+      - name: Check exact approval command
+        if: github.event.comment.user.login == github.repository_owner
+        id: command
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          if echo "$COMMENT" | grep -Eiq '^/(approve|reject)[[:space:]]*$'; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out source
+        if: steps.command.outputs.valid == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.command.outputs.valid == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Process owner approval
+        if: steps.command.outputs.valid == 'true'
+        env:
+          APPROVAL_OWNER: ${{ github.repository_owner }}
+          APPROVAL_ACTOR: ${{ github.event.comment.user.login }}
+          APPROVAL_COMMENT: ${{ github.event.comment.body }}
+          APPROVAL_ISSUE_NUMBER: ${{ github.event.issue.number }}
+          APPROVAL_ISSUE_URL: ${{ github.event.issue.html_url }}
+          APPROVAL_COMMENT_URL: ${{ github.event.comment.html_url }}
+          APPROVAL_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          export APPROVAL_COMMIT_SHA="$COMMIT_SHA"
+          python scripts/process_approval.py
+
+      - name: Commit approval record
+        if: steps.command.outputs.valid == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/approvals/latest.json data/approvals/*.json
+          if git diff --staged --quiet; then
+            echo "No approval record changed"
+            exit 0
+          fi
+          git commit -m "Record owner review decision"
+          git push
+
+      - name: Post approval confirmation
+        if: steps.command.outputs.valid == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          DECISION="$(echo "$COMMENT" | sed -E 's#^/##' | tr '[:upper:]' '[:lower:]')"
+          gh issue comment "${{ github.event.issue.number }}" --body "Approval workflow recorded **${DECISION}** for the current repository commit. Scope: research/report changes only. Live trading remains disabled."
