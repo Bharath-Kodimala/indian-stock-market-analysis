@@ -44,7 +44,7 @@ class PublicRealSnapshotTests(unittest.TestCase):
 
     def test_real_snapshot_is_not_marked_synthetic(self):
         self.assertIs(self.data["synthetic"], False)
-        self.assertEqual(self.data["mode"], "PUBLIC_NSE_SNAPSHOT")
+        self.assertIn(self.data["mode"], {"PUBLIC_NSE_SNAPSHOT", "PUBLIC_REAL_MARKET_SNAPSHOT"})
         self.assertEqual(self.data["timezone"], "Asia/Kolkata")
         self.assertIn("source", self.data)
         self.assertIn("source_url", self.data)
@@ -64,6 +64,11 @@ class PublicRealSnapshotTests(unittest.TestCase):
                 self.assertGreater(item["last_price"], 0)
                 self.assertIn("source", item)
                 self.assertIn("source_url", item)
+
+    def test_yahoo_fallback_is_explicitly_labeled(self):
+        if self.data["source"].startswith("Public Yahoo"):
+            for item in self.data["instruments"]:
+                self.assertIn("delayed/unverified", item["source"])
 
 
 if __name__ == "__main__":
