@@ -24,7 +24,9 @@ jobs:
         run: python -m json.tool data/demo-market.json > /dev/null
       - name: Validate real snapshot JSON
         run: python -m json.tool data/real-market.json > /dev/null
+      - name: Validate backtest result JSON
+        run: python -m json.tool data/backtest-results.json > /dev/null
       - name: Check dashboard JavaScript syntax
         run: node --check assets/app.js
-      - name: Run data and paper-ledger tests
+      - name: Run repository tests
         run: python -m unittest discover -s tests -v
