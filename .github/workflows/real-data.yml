@@ -30,6 +30,7 @@ jobs:
           python-version: "3.x"
 
       - name: Fetch public NSE snapshot
+        continue-on-error: true
         env:
           NSE_SYMBOLS: RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK
         run: python scripts/update_real_market.py
