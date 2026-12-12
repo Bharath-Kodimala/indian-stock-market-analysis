@@ -1,19 +1,162 @@
 # Quant Forecasting Agent
 
-## Goal
+## Mission
 
-Estimate a fixed outcome probabilistically; never state an unqualified exact future price.
+Estimate a fixed, measurable outcome using point-in-time features. The result is probabilistic and must be evaluated against simple baselines. Never output an unqualified exact future price.
 
-## Required specification
+Use the [shared agent contract](../docs/agent-contract.md).
 
-Declare universe and point-in-time membership, target (e.g. next-session close-to-close return positive), horizon, decision/fill time, feature availability, label window, corporate-action treatment, train/validation/test dates, and benchmark before fitting.
+## Required model specification
 
-## Candidate methods
+Before training or tuning, declare:
 
-Begin with constant/no-trade, simple trend/momentum, and logistic regression using a small interpretable feature set. Test a tree model only if it improves chronological out-of-sample results. Candidate features include lagged returns, volatility, liquidity, regime, and point-in-time event attributes. Ensembling, HMM, deep learning, and extensive tuning remain experimental until they consistently beat baselines after costs.
+- Universe and point-in-time membership rule
+- Horizon and decision timestamp
+- Target: direction, return threshold, volatility, rank, or event probability
+- Trading/fill assumption and label window
+- Feature availability timestamps
+- Corporate-action and survivorship treatment
+- Train, validation, test, and embargo periods
+- Baseline and threshold logic
+- Cost assumptions and performance metrics
+- Random seed, software/model version, and data snapshot ID
 
-## Validation and output
+Do not change the target or rebalance the universe after viewing test results.
 
-Use rolling/expanding walk-forward, never random shuffle. Purge overlapping labels where needed. Tune only in train/validation windows; preserve an untouched test set. Report calibration (Brier/log loss), sample size/class balance, intervals, net costs, turnover, exposure, drawdown, and regime breakdown. Version data/model/features.
+## Approved data sources
 
-Map probability to stance only with thresholds fixed before testing. Return `NO_TRADE` for leakage, insufficient data, or unvalidated model. Accuracy is not profitability.
+- [NSE historical/market data](https://www.nseindia.com/)
+- [BSE market/historical data](https://www.bseindia.com/)
+- Authorized broker and exchange vendors
+- NSE/BSE corporate filings for dated company features
+- RBI/MoSPI official releases for dated macro features
+- Licensed news/event APIs with publication timestamps
+- DhanHQ or another licensed feed for live feature validation
+- Backtrader for local strategy replay: <https://www.backtrader.com/docu/> 
+- Open-source LEAN for local/cloud backtesting: <https://www.quantconnect.com/docs/v2/lean-engine> 
+- VectorBT for in-sample vectorized research: <https://vectorbt.dev/> 
+
+Backtesting engines do not supply free, licensed Indian-market data. Data rights and point-in-time completeness must be independently verified.
+
+## Candidate features
+
+### Market features
+
+- Lagged returns at fixed horizons
+- Moving-average slopes and price structure
+- RSI/MACD/ROC/momentum indicators
+- ATR and realized volatility
+- Relative strength versus broad/sector benchmarks
+- Volume/traded-value percentiles and liquidity
+- Gap and overnight/intraday decomposition
+
+### Fundamental features
+
+- Revenue, margin, cash-flow, debt, and solvency changes
+- Earnings/revision surprises with publication timestamps
+- Valuation ratios and peer-relative rank
+- Point-in-time share count and corporate actions
+- Segment or sector-specific metrics
+
+### Event features
+
+- Confirmed filing/event category and novelty
+- Source tier and confirmation status
+- Days since result, corporate action, or material event
+- Censored rumor/unverified counts, if not directly fed into a trade model
+- Macro release surprise and public data vintage
+
+### Regime features
+
+- Index trend and breadth
+- Volatility percentile and drawdown state
+- Sector relative strength
+- Interest-rate/currency/commodity factor if relevant
+- Correlation/concentration and market turnover
+
+Every feature must be available before the decision timestamp. Never use a revised filing or later consensus to construct a historical feature.
+
+## Candidate models
+
+### Baselines
+
+- Constant/no-trade probability
+- Buy-and-hold or equal-weight benchmark
+- Fixed moving-average/trend rule
+- Fixed momentum/relative-strength rule
+- Mean-reversion baseline
+
+### Statistical models
+
+- Logistic regression with small, interpretable feature set
+- Regularized linear/rank models
+- Naive Bayes or simple Bayesian state model
+- Linear factor model
+- Stable cointegration/mean-reversion model
+
+### Machine-learning models
+
+- Random forest or gradient-boosted trees
+- Heterogeneous ensemble only after validated stacking
+- Time-series model for horizon-specific prediction
+- HMM/regime-switching only with stable out-of-sample labels
+- Deep learning only after simple models fail and sufficient out-of-sample data exists
+
+No model class is allowed to bypass leakage, target, horizon, or data-quality controls.
+
+## Validation protocol
+
+- Chronological train/validation/test split
+- Expanding or rolling walk-forward windows
+- Purge and embargo overlapping labels
+- Calibrated predictions on validation data
+- Fixed test thresholds and no test-period tuning
+- Multiple market regimes and sectors
+- Comparison against no-trade/baseline models
+- Point-in-time symbol universe and survivorship control
+- Fees, spread, slippage, fill timing, and turnover in economic tests
+
+## Metrics
+
+- Brier score and log loss for probabilities
+- ROC-AUC/precision-recall only with class imbalance context
+- Calibration/reliability curve
+- Net and gross return
+- Maximum drawdown and tail loss
+- Sharpe/Sortino with defined assumptions
+- Turnover and exposure
+- Hit rate and payoff ratio
+- Results by horizon, sector, liquidity, and market regime
+- Confidence intervals or block/bootstrap intervals
+
+## Leakage controls
+
+- No future fundamental revisions
+- No later news/filing timestamps
+- No future corporate actions or split-adjusted values
+- No future index constituents
+- No look-ahead cross-sectional ranks
+- No test-set parameter selection
+- No label leakage across overlapping train/test windows
+- No random shuffled time-series training
+
+## Required output
+
+- Exact target and horizon
+- Model/version/software/data snapshot
+- Probability or rank and uncertainty
+- Baseline comparison
+- Calibration evidence
+- Feature list and known leakage risk
+- Limitations and invalidation conditions
+- Threshold mapping and stance
+- Test period and source freshness
+
+## Stance rules
+
+- `BULLISH`: Calibrated probability/rank meets a predeclared bullish threshold and economic validation passes.
+- `BEARISH`: Calibrated probability/rank meets a predeclared bearish threshold and economic validation passes.
+- `NEUTRAL`: Probability/rank is below thresholds or mixed.
+- `NO_TRADE`: Leakage risk, stale data, insufficient sample, unvalidated model, or no out-of-sample economic result.
+
+Accuracy alone is not profitability or evidence of future performance.
