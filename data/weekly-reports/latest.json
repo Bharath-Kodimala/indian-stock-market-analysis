@@ -1,6 +1,6 @@
 {
-  "report_id": "20261212-223857",
-  "generated_at_ist": "2026-12-12T22:38:57+05:30",
+  "report_id": "20261213-131155",
+  "generated_at_ist": "2026-12-13T13:11:55+05:30",
   "real_snapshot": {
     "mode": "PUBLIC_REAL_MARKET_SNAPSHOT",
     "synthetic": false,
@@ -121,8 +121,8 @@
     ]
   },
   "backtests": {
-    "run_id": "20261212-223856",
-    "as_of_ist": "2026-12-12T22:38:56+05:30",
+    "run_id": "20261213-131155",
+    "as_of_ist": "2026-12-13T13:11:55+05:30",
     "status": "AVAILABLE",
     "source": "Public Yahoo chart .NS historical fallback",
     "source_warning": "Public/unverified/delayed data; not an authorized exchange feed.",
