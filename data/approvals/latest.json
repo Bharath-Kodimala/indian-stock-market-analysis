@@ -1,10 +1,17 @@
 {
-  "decision": "none",
+  "decision": "approve",
   "scope": "research_review_only",
-  "created_at_ist": null,
-  "approved_by": null,
-  "report_id": null,
-  "commit_sha": null,
+  "created_at_ist": "2026-12-13T19:22:31+05:30",
+  "approved_by": "Bharath-Kodimala",
+  "report_id": "20261213-131155",
+  "backtest_run_id": "20261213-131155",
+  "commit_sha": "b905476cb1c9f2a8f44bb5e11db4a895fdf40968",
+  "issue_number": 1,
+  "issue_url": "https://github.com/Bharath-Kodimala/indian-stock-market-analysis/issues/1",
+  "comment_url": "https://github.com/Bharath-Kodimala/indian-stock-market-analysis/issues/1#issuecomment-7673510861",
+  "comment": "/approve",
   "live_enabled": false,
-  "approval_required": true
+  "approval_required": true,
+  "expires_at_ist": null,
+  "limits": null
 }
