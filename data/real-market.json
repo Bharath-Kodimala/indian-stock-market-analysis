@@ -3,7 +3,7 @@
   "synthetic": false,
   "data_status": "AVAILABLE",
   "timezone": "Asia/Kolkata",
-  "as_of_ist": "2026-12-24T22:30:09+05:30",
+  "as_of_ist": "2026-12-25T15:22:49+05:30",
   "source": "Public Yahoo chart fallback for NSE-listed symbols",
   "source_url": "https://query1.finance.yahoo.com/",
   "warning": "Periodic public snapshot. Not guaranteed live, licensed, exchange-complete, or redistributable. Verify before use.",
